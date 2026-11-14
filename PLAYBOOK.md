@@ -205,12 +205,14 @@ Nothing money-related ships without it, and Apple's side takes time:
 
 Order matters:
 
-1. `POST /v1/subscriptionGroups` (+ a `subscriptionGroupLocalizations` name).
-2. `POST /v1/subscriptions` per sub (productId, period) + localizations.
+1. `POST /v1/subscriptionGroups`, then its name on a **version**: `POST /v1/subscriptionGroupVersions` (relationship `subscriptionGroup`) → `POST /v2/subscriptionGroupLocalizations` (relationship `version`).
+2. `POST /v1/subscriptions` per sub (productId, period), then `POST /v1/subscriptionVersions` → `POST /v2/subscriptionLocalizations` (name, description, locale; relationship `version`).
 3. **Availability BEFORE prices** — posting `subscriptionPrices` first 409s `ENTITY_ERROR.RELATIONSHIP.INVALID`.
 4. Prices: page `…/pricePoints?filter[territory]=USA` matching `customerPrice`, then POST the price with that point.
-5. One-time IAPs: `POST /v2/inAppPurchases` + `inAppPurchasePriceSchedules` (baseTerritory).
+5. One-time IAPs: `POST /v2/inAppPurchases` + `inAppPurchasePriceSchedules` (baseTerritory); its name via `POST /v1/inAppPurchaseVersions` → `POST /v2/inAppPurchaseLocalizations`.
 6. **Review screenshot per IAP** — required before any IAP leaves `MISSING_METADATA` (besides the agreement). Uploadable via the API (reserve → upload → commit; verify `assetDeliveryState: COMPLETE`). Min 640×920; a real screenshot of your paywall/plan-picker surface.
+
+**Product metadata is versioned (App Store Connect API 4.4.1).** Localizations and images hang off an `inAppPurchaseVersion` / `subscriptionVersion` / `subscriptionGroupVersion`; list them with `GET /v2/inAppPurchases/{id}/versions`, `/v1/subscriptions/{id}/versions`, `/v1/subscriptionGroups/{id}/versions` (attributes `version`, `state`). Changing a live product's name = a **new version** (the approved one is read-only), reviewed with the next submission. Submit by adding the version to a `reviewSubmission` via `POST /v1/reviewSubmissionItems` with an `inAppPurchaseVersion` / `subscriptionVersion` / `subscriptionGroupVersion` relationship. The old v1 `inAppPurchaseLocalizations`, `subscriptionLocalizations`, `subscriptionGroupLocalizations`, IAP/subscription `images`, and `inAppPurchaseSubmissions` / `subscriptionSubmissions` / `subscriptionGroupSubmissions` are deprecated and **removed from early 2027** (Apple email, Nov 2026). Docs JSON for any page: `https://developer.apple.com/tutorials/data/documentation/appstoreconnectapi/<page>.json` (the HTML is JS-rendered).
 
 **The first auto-renewable subscription must be submitted together with an app version** — if you submit v1.0 without the subs attached, they wait for a 1.0.1. If the agreement is close to Active, hold the submission and ship everything in one shot.
 
