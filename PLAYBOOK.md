@@ -156,6 +156,7 @@ Then `Authorization: Bearer <token>` against `https://api.appstoreconnect.apple.
 
 ## 5. Push notifications
 
+- **Ask outcome-first, once.** iOS shows the system prompt one time per install. Put your own screen before it that names the outcome and words the button as that outcome, and call `requestPermissionsAsync()` only on a yes. Details and patterns: `LEARNINGS.md`, "Permission and feedback prompts".
 - **APNs auth key (`.p8`), token-based** — the legacy per-app SSL certs are dead; if a portal dialog offers "APNs SSL Certificates", ignore it. EAS can create and manage the key for you (`eas credentials` or automatically during build).
 - **One APNs key serves Sandbox AND Production by design.** TestFlight and the App Store both use the **Production** APNs environment. If a key was hand-created Sandbox-only it silently fails for testers — but **don't chase "sandbox-only" ghosts** on an EAS-managed key: check expo.dev → project → credentials; keys EAS creates are Sandbox+Production.
 - **Client wiring (expo-notifications):** pass the EAS `projectId` to `getExpoPushTokenAsync` (standalone builds can't mint a token without it), register the token on **every authenticated launch** (not just onboarding), store it server-side (e.g. `profiles.push_token`).
