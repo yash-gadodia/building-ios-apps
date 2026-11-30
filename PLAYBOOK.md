@@ -171,7 +171,7 @@ Then `Authorization: Bearer <token>` against `https://api.appstoreconnect.apple.
 - **Existing repo → `eas init --id <PROJECT_ID>`.** ⚠️ Do NOT follow generic onboarding into `npx create-expo-app` — it scaffolds a blank app in a subfolder and links *that*.
 - Non-interactive auth: `EXPO_TOKEN` env var (expo.dev → Access Tokens). But token-only auth **cannot create iOS credentials** — the ASC API key (ch. 4) is what unlocks headless cert/profile generation and submit.
 - `eas.json`: `cli.appVersionSource: "remote"` + `autoIncrement: true` on the production profile — build numbers manage themselves.
-- Profiles: `development` (dev client) / `preview` (internal distribution; Android → installable APK) / `production`. Bind each to an EAS env with `"environment": "<name>"`; create vars with `eas env:create --environment production --name EXPO_PUBLIC_... --value ...`.
+- Profiles: `development` (dev client) / `preview` (internal distribution; Android → installable APK) / `production`. Bind each to an EAS env with `"environment": "<name>"`; create vars with `eas env:set --environment production --name EXPO_PUBLIC_... --value ...` (`env:create` is deprecated). A variable set here goes live with the next `eas update`, so anything that switches an SDK on waits for the privacy label and policy (chapter 8).
 - Wire submit once in `eas.json` and forget Apple prompts forever:
   ```jsonc
   "submit": { "production": { "ios": {
@@ -230,6 +230,8 @@ Order matters:
   - ⚠️ **Rapid successive pushes can wedge a Pages build.** Unjam via the API: `gh api -X POST repos/<user>/<repo>/pages/builds` re-requests a build; poll `repos/<user>/<repo>/pages/builds/latest` until `built`; then curl the live URL with a cache-buster to confirm.
 - **`ITSAppUsesNonExemptEncryption: false`** in `app.json` → `ios.infoPlist` — skips the export-compliance questionnaire on every single submission (correct for apps using only standard HTTPS).
 - **Account deletion is a hard requirement (5.1.1(v))** — and "delete my rows" isn't enough: erase the **Auth record** too (a JWT-gated edge function running your `delete_my_account()` RPC then `auth.admin.deleteUser`). Reviewers test it.
+- **Crash reporting is on before the first store build, and proven.** An SDK that is "off without a DSN" fails silent: check `eas env:list production` for the key and watch one real event arrive. Without it a native crash or a memory kill leaves nothing, and a user whose app dies mid-task just looks like someone who left.
+- **Every SDK that sends data is in the label and the policy before it is switched on.** The label has no API (App Store Connect web UI, publishes at once): crash logs are Crash Data, hang reports are Performance Data, usage events are Product Interaction. Name each processor and where it stores data in the privacy policy.
 - **App Privacy nutrition labels** — fill accurately; mismatches are a top rejection cause. The Parallax mapping as a worked example: email (Contact Info, linked, app functionality), user content (linked, app functionality), user ID (identifiers), purchases via RevenueCat (app functionality), analytics only if enabled; **tracking = No** (no ATT prompt) unless you add an ads/attribution SDK.
 
 ## 9. Review prep

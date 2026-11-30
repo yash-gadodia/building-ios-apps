@@ -20,7 +20,8 @@ The app is built to run as a zero-setup demo (gated stubs). This is the ordered 
 - [ ] Payments (RevenueCat): SDK keys + products + entitlement + pricing.
 - [ ] Google / Apple OAuth → Supabase providers.
 - [ ] Email (Resend etc.): verify domain + SMTP password (prod confirmation emails).
-- [ ] Analytics key (optional; no-ops until set).
+- [ ] Analytics key (optional; no-ops until set). Send the device model and OS version on every event.
+- [ ] Crash reporting DSN in the EAS production env, and one real event seen in the dashboard (an SDK with no DSN is silently off).
 
 ## 4. Push notifications
 - [ ] EAS: APNs (iOS) + FCM (Android) via `eas credentials`.
@@ -31,6 +32,7 @@ The app is built to run as a zero-setup demo (gated stubs). This is the ordered 
 
 ## 6. Compliance (App Store checks)
 - [ ] Privacy Policy + Terms URLs (mandatory for personal data).
+- [ ] App Privacy label and the policy's processor list name every SDK that is on, updated BEFORE its key is set (the key goes live with the next update).
 - [ ] Full account deletion incl. the Supabase **Auth** record (a `service_role` step beyond the data delete).
 - [ ] Cost budgets/alerts (AI + Supabase + EAS).
 
